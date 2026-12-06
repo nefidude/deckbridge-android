@@ -36,6 +36,8 @@ The **OPPO A6x 4G (CPH2819)** has a Snapdragon 685, Adreno 610, and a 4 GB confi
 
 The two illustrations are generated release artwork. When reporting a device result, include the phone model, Android version, GPU, Steam client architecture, and which stage worked or failed.
 
+Android robot artwork in the compatibility illustration is adapted from artwork shared by Google under the [Creative Commons Attribution 3.0 license](https://creativecommons.org/licenses/by/3.0/). Android is a trademark of Google LLC.
+
 ## Source and credits
 
 DeckBridge 0.1.0 is based on DroidDeck 0.7.11 at [`c6169cb`](https://github.com/Droid-Deck/DroidDeck/tree/c6169cba808d82f4d247b00bf01827506c1db54d). It runs within Android using the upstream Linux runtime, Gamescope, FEX, and Proton. The [upstream README and credits](DROIDDECK.md) list contributors and component sources. The app and fork changes are covered by [GPL-3.0](LICENSE). Steam and Steam Deck are Valve trademarks. DeckBridge is a community project independent of Valve and DroidDeck.

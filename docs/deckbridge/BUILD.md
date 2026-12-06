@@ -2,7 +2,7 @@
 
 Use JDK 17, Python 3.11 or newer, Android SDK Platform 34, and Android Build Tools 36.0.0. Point Gradle at the SDK with `sdk.dir` in the ignored `local.properties` or your standard Android SDK environment. Gradle 8.10.2 is used.
 
-The release build compiles the Android app and client-selection code from this repository. The preparation tool takes the native libraries and assets from the exact [DroidDeck 0.7.11 Android release](https://github.com/Droid-Deck/DroidDeck/releases/tag/0.7.11) after checking its SHA-256 against the upstream release checksum. The APK's DEX, manifest, resources, and signing material are excluded from the imported inputs. Add-on download digests match that upstream APK. The runtime build recipes and third-party links remain in [DROIDDECK.md](../../DROIDDECK.md) and the pinned upstream source.
+The release build compiles the Android app and client-selection code from this repository. The preparation tool takes the native libraries and assets from the exact [DroidDeck 0.7.11 Android release](https://github.com/Droid-Deck/DroidDeck/releases/tag/0.7.11) after checking its SHA-256 against the upstream release checksum. Gradle generates the APK's DEX, manifest, resources, and dex optimization profiles from this checkout. Upstream signing material is excluded. Add-on download digests match the upstream APK. The runtime build recipes and third-party links remain in [DROIDDECK.md](../../DROIDDECK.md) and the pinned upstream source.
 
 ```sh
 python tools/deckbridge/prepare_runtime.py app/build/deckbridge-runtime

@@ -33,6 +33,8 @@ def prepare(apk: Path, output: Path) -> None:
             for member in archive.infolist():
                 if member.is_dir() or not member.filename.startswith(("assets/", "lib/arm64-v8a/")):
                     continue
+                if member.filename.startswith("assets/dexopt/"):
+                    continue
                 relative = PurePosixPath(member.filename)
                 if relative.is_absolute() or ".." in relative.parts or any(
                     ":" in part or "\\" in part for part in relative.parts
