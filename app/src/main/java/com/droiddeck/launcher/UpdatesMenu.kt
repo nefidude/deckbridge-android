@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageInstaller
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import androidx.compose.runtime.getValue
@@ -22,17 +23,14 @@ import com.droiddeck.launcher.update.UpdateWatch
 internal class UpdatesMenu(private val activity: Activity, private val ui: Handler) {
     var catalog by mutableStateOf<AppUpdates.Catalog?>(null)
     var follow by mutableStateOf(AppUpdates.Follow(AppUpdates.Channel.STABLE))
-    var checking by mutableStateOf(false)
     var error by mutableStateOf<String?>(null)
     var stage by mutableStateOf<String?>(null)
     var percent by mutableIntStateOf(-1)
     var askPermission by mutableStateOf(false)
     private var pending: AppUpdates.Release? = null
-    private var lastCheck = 0L
-    private var request = 0
     @Volatile private var session = -1
 
-    fun state() = UpdatesState(catalog, follow, checking, error, stage, percent, askPermission)
+    fun state() = UpdatesState(catalog, follow, false, error, stage, percent, askPermission)
 
     fun actions() = UpdatesActions(
         onCheck = { check(force = true) },
@@ -53,28 +51,15 @@ internal class UpdatesMenu(private val activity: Activity, private val ui: Handl
         pending?.let { r ->
             if (SelfInstaller.canInstall(activity)) { pending = null; install(r) }
         }
-        if (!SessionState.running) check(force = false)
     }
 
     fun check(force: Boolean) {
-        if (checking || stage != null) return
-        val now = System.currentTimeMillis()
-        if (!force && now - lastCheck < 60_000) return
-        lastCheck = now
-        val id = ++request
-        checking = true
-        Thread({
-            val result = runCatching { AppUpdates.refresh(activity) }
-            ui.post {
-                if (id != request) return@post
-                checking = false
-                result.onSuccess {
-                    catalog = it
-                    follow = AppUpdates.follow(activity, it)
-                    error = null
-                }.onFailure { if (force) error = activity.getString(R.string.upd_couldnt_check, it.message ?: it.javaClass.simpleName) }
+        if (!force) return
+        val releases = Uri.parse("https://github.com/nefidude/deckbridge-android/releases")
+        runCatching { activity.startActivity(Intent(Intent.ACTION_VIEW, releases)) }
+            .onFailure {
+                error = activity.getString(R.string.upd_couldnt_check, it.localizedMessage.orEmpty())
             }
-        }, "app-updates").start()
     }
 
     private fun choose(f: AppUpdates.Follow) {

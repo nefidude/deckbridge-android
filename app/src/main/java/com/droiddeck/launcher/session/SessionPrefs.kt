@@ -2,8 +2,10 @@ package com.droiddeck.launcher.session
 
 import android.content.Context
 import android.content.pm.ActivityInfo
+import android.os.Build
 import androidx.annotation.StringRes
 import com.droiddeck.launcher.R
+import com.droiddeck.launcher.core.FileUtils
 import com.droiddeck.launcher.core.GameEnvironment
 import com.droiddeck.launcher.core.TextureFiltering
 import com.droiddeck.launcher.gpu.Cardboard
@@ -1415,7 +1417,14 @@ object SessionPrefs {
             .onFailure { android.util.Log.e("GameEnvironment", "Could not update game environment", it) }
     }
 
-    fun steamClientArch(context: Context): String = prefs(context).getString("steamClientArch", null) ?: "arm64"
+    private val defaultSteamClientArch by lazy {
+        SteamClientArchitecture.defaultFor(Build.SUPPORTED_ABIS.firstOrNull()) {
+            FileUtils.readString(File("/proc/cpuinfo")).orEmpty()
+        }
+    }
+
+    fun steamClientArch(context: Context): String =
+        prefs(context).getString("steamClientArch", null) ?: defaultSteamClientArch
 
     fun setSteamClientArch(context: Context, id: String) {
         prefs(context).edit().putString("steamClientArch", id).apply()
